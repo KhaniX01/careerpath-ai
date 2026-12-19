@@ -1,22 +1,17 @@
-/**
- * POST user profile to the serverless analysis endpoint.
- * @param {object} profile
- * @returns {Promise<object>}
- */
-export async function analyzeProfile(profile) {
+async function postJson(endpoint, body, fallbackErrorMessage) {
   let response;
 
   try {
-    response = await fetch('/api/analyze', {
+    response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(profile),
+      body: JSON.stringify(body),
     });
   } catch (networkError) {
     throw new Error(
-      `Unable to reach the analysis service. Please check your connection and try again. (${networkError.message})`
+      `Unable to reach the server. Please check your connection and try again. (${networkError.message})`
     );
   }
 
@@ -38,7 +33,7 @@ export async function analyzeProfile(profile) {
     const message =
       payload?.error ||
       payload?.message ||
-      `Analysis request failed with status ${response.status}.`;
+      `${fallbackErrorMessage} (status ${response.status}).`;
     const error = new Error(message);
     error.status = response.status;
     error.details = payload;
@@ -46,4 +41,33 @@ export async function analyzeProfile(profile) {
   }
 
   return payload;
+}
+
+/**
+ * POST user profile to /api/analyze.
+ * @param {object} profile
+ * @returns {Promise<object>}
+ */
+export async function analyzeProfile(profile) {
+  return postJson('/api/analyze', profile, 'Analysis request failed');
+}
+
+/**
+ * POST profile + chosen career to /api/roadmap.
+ * @param {object} profile
+ * @param {{ title: string, missing_skills: string[] }} career
+ * @returns {Promise<object>}
+ */
+export async function generateRoadmap(profile, career) {
+  return postJson(
+    '/api/roadmap',
+    {
+      profile,
+      career: {
+        title: career.title,
+        missing_skills: Array.isArray(career.missing_skills) ? career.missing_skills : [],
+      },
+    },
+    'Roadmap generation failed'
+  );
 }

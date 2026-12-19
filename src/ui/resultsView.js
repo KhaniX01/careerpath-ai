@@ -105,7 +105,7 @@ function shortenLabel(label) {
   return label.length > 14 ? `${label.slice(0, 12)}…` : label;
 }
 
-export function mountResultsView(container, { onRetry } = {}) {
+export function mountResultsView(container, { onRetry, onBuildRoadmap } = {}) {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let activeCharts = [];
 
@@ -410,7 +410,11 @@ export function mountResultsView(container, { onRetry } = {}) {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.roadmapIndex);
         const chosenCareer = careers[idx];
-        console.log('Build my roadmap chosen career:', chosenCareer);
+        if (typeof onBuildRoadmap === 'function') {
+          onBuildRoadmap(chosenCareer);
+        } else {
+          console.log('Build my roadmap chosen career:', chosenCareer);
+        }
       });
     });
 

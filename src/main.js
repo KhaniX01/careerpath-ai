@@ -4,7 +4,8 @@ import gsap from 'gsap';
 import { initParticleScene } from './three/scene.js';
 import { mountAnalyzeForm } from './ui/analyzeForm.js';
 import { mountResultsView } from './ui/resultsView.js';
-import { analyzeProfile } from './api.js';
+import { mountRoadmapView } from './ui/roadmapView.js';
+import { analyzeProfile, generateRoadmap } from './api.js';
 
 const disposeScene = initParticleScene(document.body);
 
@@ -32,6 +33,8 @@ document.querySelector('#app').innerHTML = `
     <section id="analyze" class="section analyze-section" aria-label="Skill Gap Analysis"></section>
 
     <section id="results" class="section results-section" aria-label="Career Analysis Results" hidden></section>
+
+    <section id="roadmap" class="section roadmap-section" aria-label="90-Day Career Roadmap" hidden></section>
   </main>
 `;
 
@@ -51,9 +54,12 @@ if (!prefersReducedMotion) {
 const startBtn = document.querySelector('#start-analysis-btn');
 const analyzeSection = document.querySelector('#analyze');
 const resultsSection = document.querySelector('#results');
+const roadmapSection = document.querySelector('#roadmap');
 
 let formController = null;
 let resultsController = null;
+let roadmapController = null;
+let lastRoadmapCareer = null;
 
 function scrollToElement(el) {
   if (!el) return;
@@ -61,6 +67,27 @@ function scrollToElement(el) {
     behavior: prefersReducedMotion ? 'auto' : 'smooth',
     block: 'start',
   });
+}
+
+async function runRoadmap(career) {
+  const profile = formController?.getLastProfile();
+  if (!career || !roadmapController || !profile) return;
+
+  lastRoadmapCareer = career;
+  roadmapController.showLoading(career.title);
+  scrollToElement(roadmapSection);
+
+  try {
+    const roadmap = await generateRoadmap(profile, career);
+    roadmapController.showRoadmap(roadmap, career);
+    scrollToElement(roadmapSection);
+  } catch (err) {
+    roadmapController.showError(
+      err?.message || 'Unable to generate your roadmap right now.',
+      career.title
+    );
+    scrollToElement(roadmapSection);
+  }
 }
 
 async function runAnalysis(profile) {
@@ -81,6 +108,16 @@ async function runAnalysis(profile) {
   }
 }
 
+if (roadmapSection) {
+  roadmapController = mountRoadmapView(roadmapSection, {
+    onRetry: () => {
+      if (lastRoadmapCareer) {
+        runRoadmap(lastRoadmapCareer);
+      }
+    },
+  });
+}
+
 if (resultsSection) {
   resultsController = mountResultsView(resultsSection, {
     onRetry: () => {
@@ -91,6 +128,7 @@ if (resultsSection) {
         scrollToElement(analyzeSection);
       }
     },
+    onBuildRoadmap: runRoadmap,
   });
 }
 
@@ -107,6 +145,7 @@ if (startBtn && analyzeSection) {
 window.addEventListener(
   'beforeunload',
   () => {
+    roadmapController?.destroy();
     resultsController?.destroy();
     disposeScene();
   },
