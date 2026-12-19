@@ -1,0 +1,180 @@
+{
+  "note": "This is a curated prototype dataset of in-demand roles relevant to Pakistan and remote work. Salary figures and demand levels are illustrative estimates for prototyping only.",
+  "roles": [
+    {
+      "title": "AI / ML Engineer",
+      "required_skills": ["Python", "PyTorch", "TensorFlow", "Machine Learning", "SQL", "Docker", "Git", "APIs"],
+      "demand_level": "Very High",
+      "salary_note": "PKR 200k–650k/mo local; $2,500–$6,000/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Generative AI / LLM Engineer",
+      "required_skills": ["Python", "LLMs", "Prompt Engineering", "RAG", "LangChain", "APIs", "Vector Databases", "JavaScript"],
+      "demand_level": "Very High",
+      "salary_note": "PKR 250k–700k/mo local; $3,000–$7,000/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Full-Stack Web Developer",
+      "required_skills": ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Node.js", "PostgreSQL", "Git"],
+      "demand_level": "Very High",
+      "salary_note": "PKR 150k–500k/mo local; $2,000–$5,000/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Frontend Developer",
+      "required_skills": ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Responsive Design", "Git", "REST APIs"],
+      "demand_level": "High",
+      "salary_note": "PKR 120k–400k/mo local; $1,800–$4,500/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Backend Developer",
+      "required_skills": ["Node.js", "Python", "PostgreSQL", "MongoDB", "REST APIs", "Authentication", "Docker", "Git"],
+      "demand_level": "High",
+      "salary_note": "PKR 150k–480k/mo local; $2,000–$5,000/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Data Analyst",
+      "required_skills": ["SQL", "Excel", "Python", "Power BI", "Tableau", "Data Visualization", "Statistics", "Data Cleaning"],
+      "demand_level": "High",
+      "salary_note": "PKR 90k–300k/mo local; $1,500–$3,800/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Data Scientist",
+      "required_skills": ["Python", "SQL", "Statistics", "Machine Learning", "Pandas", "Scikit-learn", "Data Visualization", "A/B Testing"],
+      "demand_level": "High",
+      "salary_note": "PKR 180k–550k/mo local; $2,500–$5,500/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Data Engineer",
+      "required_skills": ["Python", "SQL", "ETL", "Apache Airflow", "PostgreSQL", "Cloud Computing", "Docker", "Data Modeling"],
+      "demand_level": "High",
+      "salary_note": "PKR 180k–550k/mo local; $2,500–$5,500/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Mobile App Developer (Flutter)",
+      "required_skills": ["Flutter", "Dart", "Firebase", "REST APIs", "State Management", "Git", "UI/UX Principles", "App Deployment"],
+      "demand_level": "High",
+      "salary_note": "PKR 120k–420k/mo local; $1,800–$4,500/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Mobile App Developer (React Native)",
+      "required_skills": ["React Native", "JavaScript", "TypeScript", "REST APIs", "State Management", "Git", "Firebase", "App Deployment"],
+      "demand_level": "High",
+      "salary_note": "PKR 130k–430k/mo local; $2,000–$4,500/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Cybersecurity Analyst",
+      "required_skills": ["Network Security", "Linux", "SIEM", "Threat Analysis", "Incident Response", "Vulnerability Assessment", "Firewalls", "Python"],
+      "demand_level": "High",
+      "salary_note": "PKR 140k–450k/mo local; $2,000–$5,000/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Penetration Tester / Ethical Hacker",
+      "required_skills": ["Linux", "Web Security", "OWASP", "Network Security", "Burp Suite", "Python", "Report Writing", "Vulnerability Assessment"],
+      "demand_level": "Medium-High",
+      "salary_note": "PKR 150k–480k/mo local; $2,200–$5,500/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "DevOps / Cloud Engineer",
+      "required_skills": ["Linux", "Docker", "Kubernetes", "CI/CD", "AWS", "Terraform", "Git", "Monitoring"],
+      "demand_level": "Very High",
+      "salary_note": "PKR 200k–600k/mo local; $2,500–$6,000/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "UI/UX Designer",
+      "required_skills": ["Figma", "Wireframing", "Prototyping", "User Research", "Design Systems", "UI/UX Principles", "Accessibility", "Usability Testing"],
+      "demand_level": "High",
+      "salary_note": "PKR 100k–350k/mo local; $1,500–$4,000/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Product Manager",
+      "required_skills": ["Product Strategy", "Roadmapping", "User Research", "Agile", "Data Analysis", "Stakeholder Management", "Wireframing", "Communication"],
+      "demand_level": "Medium-High",
+      "salary_note": "PKR 180k–550k/mo local; $2,500–$6,000/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "QA / Automation Engineer",
+      "required_skills": ["Test Automation", "Playwright", "Selenium", "API Testing", "JavaScript", "Bug Tracking", "CI/CD", "Git"],
+      "demand_level": "High",
+      "salary_note": "PKR 100k–350k/mo local; $1,500–$3,800/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "WordPress & Webflow Developer",
+      "required_skills": ["WordPress", "Webflow", "HTML", "CSS", "JavaScript", "SEO", "Responsive Design", "Client Communication"],
+      "demand_level": "High",
+      "salary_note": "PKR 80k–260k/mo local; $1,200–$3,500/mo freelance/remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Shopify / E-Commerce Developer",
+      "required_skills": ["Shopify", "Liquid", "HTML", "CSS", "JavaScript", "CRO", "SEO", "Client Communication"],
+      "demand_level": "High",
+      "salary_note": "PKR 100k–320k/mo local; $1,500–$4,000/mo freelance/remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Digital Marketing & SEO Specialist",
+      "required_skills": ["SEO", "Google Analytics", "Content Strategy", "Paid Ads", "Social Media Marketing", "Copywriting", "Email Marketing", "Data Analysis"],
+      "demand_level": "High",
+      "salary_note": "PKR 70k–250k/mo local; $1,000–$3,200/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Freelance Software & Web Consultant",
+      "required_skills": ["JavaScript", "HTML", "CSS", "Client Communication", "Proposal Writing", "Project Management", "Git", "Problem Solving"],
+      "demand_level": "High",
+      "salary_note": "Variable: $500–$5,000+/mo via Upwork, Fiverr & direct clients",
+      "remote_friendly": true
+    },
+    {
+      "title": "Technical Writer",
+      "required_skills": ["Technical Writing", "Markdown", "Documentation", "APIs", "Git", "Research", "Communication", "SEO"],
+      "demand_level": "Medium",
+      "salary_note": "PKR 80k–250k/mo local; $1,200–$3,500/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Business Intelligence (BI) Developer",
+      "required_skills": ["SQL", "Power BI", "Tableau", "Data Modeling", "ETL", "Excel", "Data Visualization", "Stakeholder Management"],
+      "demand_level": "Medium-High",
+      "salary_note": "PKR 120k–380k/mo local; $1,800–$4,200/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "No-Code / Automation Specialist",
+      "required_skills": ["Zapier", "Make", "n8n", "APIs", "Webhooks", "Airtable", "Prompt Engineering", "Client Communication"],
+      "demand_level": "High",
+      "salary_note": "PKR 100k–320k/mo local; $1,500–$4,000/mo freelance/remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Game Developer (Unity)",
+      "required_skills": ["Unity", "C#", "3D Math", "Game Physics", "UI/UX Principles", "Git", "Optimization", "App Deployment"],
+      "demand_level": "Medium",
+      "salary_note": "PKR 100k–350k/mo local; $1,500–$4,000/mo remote",
+      "remote_friendly": true
+    },
+    {
+      "title": "Video Editor & Motion Designer",
+      "required_skills": ["Premiere Pro", "After Effects", "Storytelling", "Color Grading", "Motion Graphics", "Audio Editing", "Client Communication", "Social Media Marketing"],
+      "demand_level": "High",
+      "salary_note": "PKR 70k–250k/mo local; $1,000–$3,500/mo freelance/remote",
+      "remote_friendly": true
+    }
+  ]
+}

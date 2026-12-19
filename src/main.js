@@ -2,6 +2,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import gsap from 'gsap';
 import { initParticleScene } from './three/scene.js';
+import { mountAnalyzeForm } from './ui/analyzeForm.js';
 
 const disposeScene = initParticleScene(document.body);
 
@@ -45,6 +46,10 @@ if (!prefersReducedMotion) {
 
 const startBtn = document.querySelector('#start-analysis-btn');
 const analyzeSection = document.querySelector('#analyze');
+
+if (analyzeSection) {
+  mountAnalyzeForm(analyzeSection);
+}
 
 if (startBtn && analyzeSection) {
   startBtn.addEventListener('click', () => {
