@@ -3,6 +3,8 @@ import './styles/global.css';
 import gsap from 'gsap';
 import { initParticleScene } from './three/scene.js';
 import { mountAnalyzeForm } from './ui/analyzeForm.js';
+import { mountResultsView } from './ui/resultsView.js';
+import { analyzeProfile } from './api.js';
 
 const disposeScene = initParticleScene(document.body);
 
@@ -28,6 +30,8 @@ document.querySelector('#app').innerHTML = `
     </section>
 
     <section id="analyze" class="section analyze-section" aria-label="Skill Gap Analysis"></section>
+
+    <section id="results" class="section results-section" aria-label="Career Analysis Results" hidden></section>
   </main>
 `;
 
@@ -46,18 +50,65 @@ if (!prefersReducedMotion) {
 
 const startBtn = document.querySelector('#start-analysis-btn');
 const analyzeSection = document.querySelector('#analyze');
+const resultsSection = document.querySelector('#results');
 
-if (analyzeSection) {
-  mountAnalyzeForm(analyzeSection);
-}
+let formController = null;
+let resultsController = null;
 
-if (startBtn && analyzeSection) {
-  startBtn.addEventListener('click', () => {
-    analyzeSection.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start',
-    });
+function scrollToElement(el) {
+  if (!el) return;
+  el.scrollIntoView({
+    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    block: 'start',
   });
 }
 
-window.addEventListener('beforeunload', disposeScene, { once: true });
+async function runAnalysis(profile) {
+  if (!profile || !resultsController || !formController) return;
+
+  formController.setSubmitting(true);
+  resultsController.showLoading();
+
+  try {
+    const data = await analyzeProfile(profile);
+    resultsController.showResults(data, profile);
+    scrollToElement(resultsSection);
+  } catch (err) {
+    resultsController.showError(err?.message || 'Unable to analyze your profile right now.');
+    scrollToElement(resultsSection);
+  } finally {
+    formController.setSubmitting(false);
+  }
+}
+
+if (resultsSection) {
+  resultsController = mountResultsView(resultsSection, {
+    onRetry: () => {
+      const lastProfile = formController?.getLastProfile();
+      if (lastProfile) {
+        runAnalysis(lastProfile);
+      } else {
+        scrollToElement(analyzeSection);
+      }
+    },
+  });
+}
+
+if (analyzeSection) {
+  formController = mountAnalyzeForm(analyzeSection, {
+    onSubmit: runAnalysis,
+  });
+}
+
+if (startBtn && analyzeSection) {
+  startBtn.addEventListener('click', () => scrollToElement(analyzeSection));
+}
+
+window.addEventListener(
+  'beforeunload',
+  () => {
+    resultsController?.destroy();
+    disposeScene();
+  },
+  { once: true }
+);

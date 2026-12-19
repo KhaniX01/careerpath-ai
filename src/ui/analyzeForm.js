@@ -50,7 +50,7 @@ function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
-export function mountAnalyzeForm(container) {
+export function mountAnalyzeForm(container, { onSubmit } = {}) {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Single source of truth for the multi-step form
@@ -249,7 +249,7 @@ export function mountAnalyzeForm(container) {
             <span class="spinner" aria-hidden="true"></span>
             <div>
               <strong>Analyzing...</strong>
-              <p class="analyzing-banner__sub">Your profile has been logged to the console.</p>
+              <p class="analyzing-banner__sub">Comparing your skills with market roles.</p>
             </div>
           </div>
 
@@ -641,6 +641,17 @@ export function mountAnalyzeForm(container) {
     }
   });
 
+  let lastProfile = null;
+
+  function setSubmitting(isSubmitting) {
+    state.status = isSubmitting ? 'analyzing' : 'idle';
+    submitBtn.disabled = isSubmitting;
+    submitBtn.textContent = isSubmitting ? 'Analyzing...' : 'Analyze My Profile';
+    prevBtn.disabled = isSubmitting;
+    nextBtn.disabled = isSubmitting;
+    analyzingBanner.hidden = !isSubmitting;
+  }
+
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (!validateStep(3)) return;
@@ -654,16 +665,22 @@ export function mountAnalyzeForm(container) {
       location: state.location,
     };
 
-    state.status = 'analyzing';
-    console.log('CareerPath AI Profile:', profile);
+    lastProfile = profile;
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Analyzing...';
-    prevBtn.disabled = true;
-    analyzingBanner.hidden = false;
+    if (typeof onSubmit === 'function') {
+      onSubmit(profile);
+      return;
+    }
+
+    setSubmitting(true);
+    console.log('CareerPath AI Profile:', profile);
   });
 
   renderProgress();
 
-  return { state };
+  return {
+    state,
+    setSubmitting,
+    getLastProfile: () => lastProfile,
+  };
 }

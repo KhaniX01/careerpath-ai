@@ -668,6 +668,313 @@ canvas {
   }
 }
 
+/* Results Section
+   -------------------------------------------------------------------------- */
+.results-section {
+  position: relative;
+  z-index: var(--z-base);
+}
+
+.results-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.results-summary {
+  margin-bottom: var(--space-4);
+}
+
+.results-summary__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.results-summary__col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.results-summary__heading {
+  font-size: var(--text-lg);
+  color: var(--color-text);
+}
+
+.results-summary__text {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.strengths-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.strengths-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  word-break: break-word;
+}
+
+.strengths-list__dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 7px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-accent);
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.career-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow: hidden;
+}
+
+.career-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.gauge {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.gauge__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.gauge__track {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 9;
+}
+
+.gauge__progress {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.gauge__value {
+  position: absolute;
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.career-card__titles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.career-card__rank {
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-cyan-bright);
+}
+
+.career-card__title {
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  overflow-wrap: break-word;
+}
+
+.career-card__why {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+}
+
+.career-card__label {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-subtle);
+  margin-bottom: 6px;
+}
+
+.career-card__salary {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: rgba(6, 9, 19, 0.45);
+}
+
+.career-card__salary-text {
+  font-size: var(--text-xs);
+  color: var(--color-text);
+  overflow-wrap: break-word;
+}
+
+.radar-wrap {
+  min-width: 0;
+  width: 100%;
+}
+
+.radar-canvas-box {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  min-width: 0;
+}
+
+.career-card__missing {
+  min-width: 0;
+}
+
+.career-card__actions {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.career-card__cta {
+  width: 100%;
+}
+
+/* Error State
+   -------------------------------------------------------------------------- */
+.results-error {
+  max-width: 600px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+}
+
+.results-error__chip {
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.results-error__actions {
+  margin-top: var(--space-1);
+}
+
+/* Skeleton Loaders
+   -------------------------------------------------------------------------- */
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.08) 25%,
+    rgba(148, 163, 184, 0.18) 50%,
+    rgba(148, 163, 184, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.skeleton-card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.skeleton-card__meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.skeleton--circle {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+}
+
+.skeleton--line {
+  height: 14px;
+  width: 100%;
+}
+
+.skeleton--title {
+  height: 20px;
+  width: 72%;
+}
+
+.skeleton--short {
+  width: 56%;
+}
+
+.skeleton--chart {
+  height: 200px;
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.skeleton--button {
+  height: 48px;
+  width: 100%;
+  border-radius: var(--radius-pill);
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 /* Mobile-First Responsive Breakpoints
    -------------------------------------------------------------------------- */
 @media (min-width: 360px) {
@@ -696,6 +1003,20 @@ canvas {
   .radio-cards {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  .results-summary__grid {
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .results-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .gauge {
+    width: 96px;
+    height: 96px;
+  }
 }
 
 @media (min-width: 1280px) {
@@ -705,6 +1026,10 @@ canvas {
 
   .section {
     padding-block: var(--space-10);
+  }
+
+  .results-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 

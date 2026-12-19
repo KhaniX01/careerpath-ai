@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const GROQ_MODEL = 'llama-3.3-70b-versatile';
+const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
+const FALLBACK_GROQ_MODEL = 'openai/gpt-oss-20b';
+const SECONDARY_FALLBACK_MODEL = 'qwen/qwen3.8-27b';
+const MAX_COMPLETION_TOKENS = 4096;
 const MAX_SKILLS = 30;
 const MAX_INTERESTS = 20;
 const MAX_FIELD_LEN = 200;
@@ -222,43 +225,128 @@ function isValidAnalysisShape(data) {
   return true;
 }
 
-async function callGroq(apiKey, messages) {
-  const response = await fetch(GROQ_API_URL, {
+function getCandidateModels() {
+  const configured = (process.env.GROQ_MODEL || '').trim();
+  const list = [
+    configured || DEFAULT_GROQ_MODEL,
+    DEFAULT_GROQ_MODEL,
+    FALLBACK_GROQ_MODEL,
+    SECONDARY_FALLBACK_MODEL,
+  ];
+  return Array.from(new Set(list.filter(Boolean)));
+}
+
+function stripMarkdownFences(text) {
+  let cleaned = String(text || '').trim();
+  const fencedMatch = cleaned.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  if (fencedMatch) {
+    cleaned = fencedMatch[1].trim();
+  }
+  return cleaned;
+}
+
+function isModelNotFoundError(status, bodyText) {
+  if (status === 404) return true;
+  return /model_not_found|model.*does not exist|model.*not found/i.test(bodyText || '');
+}
+
+function isResponseFormatRejected(status, bodyText) {
+  if (status !== 400) return false;
+  return /response_format|json_object|failed to validate json|json mode/i.test(bodyText || '');
+}
+
+async function requestGroqCompletion(apiKey, model, messages, useJsonObjectFormat) {
+  const body = {
+    model,
+    temperature: 0.3,
+    max_completion_tokens: MAX_COMPLETION_TOKENS,
+    messages,
+  };
+
+  if (useJsonObjectFormat) {
+    body.response_format = { type: 'json_object' };
+  }
+
+  return fetch(GROQ_API_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      temperature: 0.3,
-      response_format: { type: 'json_object' },
-      messages,
-    }),
+    body: JSON.stringify(body),
   });
+}
 
-  if (response.status === 429) {
-    const err = new Error('Rate limit exceeded from AI provider. Please try again shortly.');
-    err.statusCode = 429;
-    throw err;
+async function callGroq(apiKey, messages, modelCandidates) {
+  let lastError = null;
+
+  for (const model of modelCandidates) {
+    // First try with response_format: { type: 'json_object' }
+    let response = await requestGroqCompletion(apiKey, model, messages, true);
+
+    if (response.status === 429) {
+      const err = new Error('Rate limit exceeded from AI provider. Please try again shortly.');
+      err.statusCode = 429;
+      throw err;
+    }
+
+    if (!response.ok) {
+      const text = await response.text().catch(() => '');
+
+      if (isModelNotFoundError(response.status, text)) {
+        lastError = new Error(`Model "${model}" unavailable (${response.status}).`);
+        lastError.statusCode = 404;
+        continue;
+      }
+
+      if (isResponseFormatRejected(response.status, text)) {
+        const plainJsonMessages = messages.map((msg, idx) =>
+          idx === 0 && msg.role === 'system'
+            ? { ...msg, content: `${msg.content}\n\nIMPORTANT: Return ONLY valid JSON.` }
+            : msg
+        );
+        response = await requestGroqCompletion(apiKey, model, plainJsonMessages, false);
+
+        if (response.status === 429) {
+          const err = new Error('Rate limit exceeded from AI provider. Please try again shortly.');
+          err.statusCode = 429;
+          throw err;
+        }
+
+        if (!response.ok) {
+          const retryText = await response.text().catch(() => '');
+          if (isModelNotFoundError(response.status, retryText)) {
+            lastError = new Error(`Model "${model}" unavailable (${response.status}).`);
+            lastError.statusCode = 404;
+            continue;
+          }
+          const err = new Error(
+            `AI provider returned status ${response.status}${retryText ? `: ${retryText.slice(0, 200)}` : ''}`
+          );
+          err.statusCode = 500;
+          throw err;
+        }
+      } else {
+        const err = new Error(
+          `AI provider returned status ${response.status}${text ? `: ${text.slice(0, 200)}` : ''}`
+        );
+        err.statusCode = 500;
+        throw err;
+      }
+    }
+
+    const payload = await response.json();
+    const content = payload?.choices?.[0]?.message?.content;
+    if (typeof content !== 'string' || !content.trim()) {
+      throw new Error(`AI provider returned an empty completion for model "${model}".`);
+    }
+
+    return { content, model };
   }
 
-  if (!response.ok) {
-    const text = await response.text().catch(() => '');
-    const err = new Error(
-      `AI provider returned status ${response.status}${text ? `: ${text.slice(0, 200)}` : ''}`
-    );
-    err.statusCode = 500;
-    throw err;
-  }
-
-  const payload = await response.json();
-  const content = payload?.choices?.[0]?.message?.content;
-  if (typeof content !== 'string' || !content.trim()) {
-    throw new Error('AI provider returned an empty completion.');
-  }
-
-  return content;
+  const finalErr = lastError || new Error('No available Groq chat model found.');
+  finalErr.statusCode = 500;
+  throw finalErr;
 }
 
 export async function handler(event) {
@@ -313,6 +401,7 @@ export async function handler(event) {
     { role: 'user', content: userPrompt },
   ];
 
+  const modelCandidates = getCandidateModels();
   let lastParseError = null;
 
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -329,7 +418,8 @@ export async function handler(event) {
                   'Your previous output was invalid JSON or did not match the required schema. Return ONLY valid JSON with exactly 3 items in top_careers and all required fields.',
               },
             ];
-      rawContent = await callGroq(apiKey, messages);
+      const result = await callGroq(apiKey, messages, modelCandidates);
+      rawContent = result.content;
     } catch (err) {
       return jsonResponse(err.statusCode || 500, {
         error: err.message || 'Failed to call AI provider.',
@@ -337,7 +427,8 @@ export async function handler(event) {
     }
 
     try {
-      const parsed = JSON.parse(rawContent);
+      const cleaned = stripMarkdownFences(rawContent);
+      const parsed = JSON.parse(cleaned);
       if (isValidAnalysisShape(parsed)) {
         return jsonResponse(200, parsed);
       }
