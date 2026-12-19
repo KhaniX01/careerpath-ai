@@ -1200,6 +1200,37 @@ canvas {
   background: var(--gradient-accent-soft);
 }
 
+/* Site Footer
+   -------------------------------------------------------------------------- */
+.site-footer {
+  position: relative;
+  z-index: var(--z-base);
+  border-top: 1px solid var(--glass-border);
+  padding-block: var(--space-4);
+  margin-top: var(--space-6);
+  background: rgba(4, 6, 13, 0.72);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-1);
+}
+
+.site-footer__credit {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.site-footer__note {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
 /* Mobile-First Responsive Breakpoints
    -------------------------------------------------------------------------- */
 @media (min-width: 360px) {

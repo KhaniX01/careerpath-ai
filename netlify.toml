@@ -4,7 +4,7 @@
   functions = "netlify/functions"
 
 [functions]
-  included_files = ["data/**"]
+  included_files = ["data/**", "netlify/lib/**"]
 
 [[redirects]]
   from = "/api/*"

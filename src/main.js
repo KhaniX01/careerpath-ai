@@ -36,6 +36,15 @@ document.querySelector('#app').innerHTML = `
 
     <section id="roadmap" class="section roadmap-section" aria-label="90-Day Career Roadmap" hidden></section>
   </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p class="site-footer__credit">Built by Muhammad Shahab | KhaniX</p>
+      <p class="site-footer__note">
+        Market data is a curated prototype dataset; AI output is guidance, not guarantees.
+      </p>
+    </div>
+  </footer>
 `;
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

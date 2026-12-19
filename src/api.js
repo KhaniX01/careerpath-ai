@@ -1,3 +1,31 @@
+function looksLikeRawData(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith('{') || trimmed.startsWith('[') || trimmed.startsWith('<')) return true;
+  if (/\{[\s\S]*\}/.test(trimmed)) return true;
+  return false;
+}
+
+function toFriendlyErrorMessage(status, payload, fallbackErrorMessage) {
+  if (status === 429) {
+    return 'Too many requests, please wait a minute.';
+  }
+
+  if (status === 400) {
+    const candidate = payload?.error;
+    if (typeof candidate === 'string' && candidate.trim() && !looksLikeRawData(candidate)) {
+      return candidate.trim();
+    }
+    return 'Please check your inputs and try again.';
+  }
+
+  if (status >= 500) {
+    return 'The AI service is temporarily unavailable. Please try again in a moment.';
+  }
+
+  return fallbackErrorMessage || 'Something went wrong. Please try again.';
+}
+
 async function postJson(endpoint, body, fallbackErrorMessage) {
   let response;
 
@@ -9,10 +37,8 @@ async function postJson(endpoint, body, fallbackErrorMessage) {
       },
       body: JSON.stringify(body),
     });
-  } catch (networkError) {
-    throw new Error(
-      `Unable to reach the server. Please check your connection and try again. (${networkError.message})`
-    );
+  } catch {
+    throw new Error('Unable to reach the server. Please check your connection and try again.');
   }
 
   let payload = null;
@@ -25,18 +51,18 @@ async function postJson(endpoint, body, fallbackErrorMessage) {
       payload = null;
     }
   } else {
-    const text = await response.text();
-    payload = text ? { message: text } : null;
+    try {
+      await response.text();
+    } catch {
+      // ignore body read errors
+    }
+    payload = null;
   }
 
   if (!response.ok) {
-    const message =
-      payload?.error ||
-      payload?.message ||
-      `${fallbackErrorMessage} (status ${response.status}).`;
+    const message = toFriendlyErrorMessage(response.status, payload, fallbackErrorMessage);
     const error = new Error(message);
     error.status = response.status;
-    error.details = payload;
     throw error;
   }
 
@@ -49,7 +75,7 @@ async function postJson(endpoint, body, fallbackErrorMessage) {
  * @returns {Promise<object>}
  */
 export async function analyzeProfile(profile) {
-  return postJson('/api/analyze', profile, 'Analysis request failed');
+  return postJson('/api/analyze', profile, 'Unable to analyze your profile right now.');
 }
 
 /**
@@ -68,6 +94,6 @@ export async function generateRoadmap(profile, career) {
         missing_skills: Array.isArray(career.missing_skills) ? career.missing_skills : [],
       },
     },
-    'Roadmap generation failed'
+    'Unable to generate your roadmap right now.'
   );
 }

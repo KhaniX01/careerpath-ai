@@ -73,7 +73,7 @@ async function callGroq(apiKey, messages, modelCandidates) {
     let response = await requestGroqCompletion(apiKey, model, messages, true);
 
     if (response.status === 429) {
-      const err = new Error('Rate limit exceeded from AI provider. Please try again shortly.');
+      const err = new Error('Too many requests, please wait a minute.');
       err.statusCode = 429;
       throw err;
     }
@@ -96,7 +96,7 @@ async function callGroq(apiKey, messages, modelCandidates) {
         response = await requestGroqCompletion(apiKey, model, plainJsonMessages, false);
 
         if (response.status === 429) {
-          const err = new Error('Rate limit exceeded from AI provider. Please try again shortly.');
+          const err = new Error('Too many requests, please wait a minute.');
           err.statusCode = 429;
           throw err;
         }
@@ -104,20 +104,16 @@ async function callGroq(apiKey, messages, modelCandidates) {
         if (!response.ok) {
           const retryText = await response.text().catch(() => '');
           if (isModelNotFoundError(response.status, retryText)) {
-            lastError = new Error(`Model "${model}" unavailable (${response.status}).`);
+            lastError = new Error(`Model "${model}" unavailable.`);
             lastError.statusCode = 404;
             continue;
           }
-          const err = new Error(
-            `AI provider returned status ${response.status}${retryText ? `: ${retryText.slice(0, 200)}` : ''}`
-          );
+          const err = new Error('The AI service is temporarily unavailable. Please try again.');
           err.statusCode = 500;
           throw err;
         }
       } else {
-        const err = new Error(
-          `AI provider returned status ${response.status}${text ? `: ${text.slice(0, 200)}` : ''}`
-        );
+        const err = new Error('The AI service is temporarily unavailable. Please try again.');
         err.statusCode = 500;
         throw err;
       }
